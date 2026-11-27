@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open cloze · Español</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1b2233; --muted:#5f6a80; --line:#d5dbe8;
+  --accent:#1d3f9a; --field:#e6edfb; --accent-ink:#ffffff;
+  --ok:#17703a; --ok-bg:#dff3e5; --bad:#b3261e; --bad-bg:#fbe3e0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1320; --card:#161d2e; --ink:#e7ebf5; --muted:#98a3ba; --line:#2b3550;
+    --accent:#8aa9ff; --field:#1f2a45; --accent-ink:#0e1320;
+    --ok:#6fd49a; --ok-bg:#163423; --bad:#ff8a80; --bad-bg:#3d1d1d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1320; --card:#161d2e; --ink:#e7ebf5; --muted:#98a3ba; --line:#2b3550;
+  --accent:#8aa9ff; --field:#1f2a45; --accent-ink:#0e1320;
+  --ok:#6fd49a; --ok-bg:#163423; --bad:#ff8a80; --bad-bg:#3d1d1d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+main{max-width:44rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 .4rem}
+.lead{margin:0 0 1.25rem;color:var(--muted);font:.95rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+textarea{
+  display:block;width:100%;min-height:14rem;resize:vertical;padding:.8rem;
+  font:inherit;font-size:1rem;line-height:1.55;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:8px;
+}
+textarea:focus,.gap:focus{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label.btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;margin:.6rem -.3rem 0}
+.row>*{margin:.3rem}
+button,label.btn{
+  font:600 .95rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:.8rem 1.1rem;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);margin-left:auto}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.msg{margin:.8rem 0 0;color:var(--bad);font:.92rem/1.4 system-ui,sans-serif;min-height:1.3em}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem;font:.92rem/1.3 system-ui,sans-serif;color:var(--muted)}
+.bar button{padding:.6rem .85rem}
+#body h2{font-size:1.2rem;line-height:1.3;margin:1.6rem 0 .4rem}
+#body h2:first-child{font-size:1.5rem;margin-top:0}
+#body p{margin:0 0 1rem}
+.gap{
+  font:inherit;color:var(--accent);text-align:center;
+  width:7rem;margin:0 .15rem;padding:0 .2rem;
+  background:var(--field);border:0;border-bottom:2px solid var(--accent);border-radius:4px 4px 0 0;
+}
+.done{color:var(--ok);font-weight:600;border-bottom:2px solid var(--ok)}
+.score{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1rem;margin:0 0 .3rem}
+.score h1{margin:0 1rem 0 0;outline:0}
+.pct{font:700 2.4rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent)}
+#results h2{font-size:1.1rem;margin:1.4rem 0 0}
+.errors{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1rem}
+.errors li{padding:.1rem 0 .1rem .9rem;border-left:3px solid var(--bad)}
+.ctx{margin:0 0 .25rem;font-size:.98rem;line-height:1.6}
+.ctx b{color:var(--bad)}
+.ans{margin:0;font:.92rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.ans .mine{color:var(--bad);text-decoration:line-through}
+.ans .right{color:var(--ok);font-weight:600}
+/* ---- Step 5: phone layout, accent keys, theme switch ---- */
+html{-webkit-text-size-adjust:100%}
+main{
+  padding-left:max(1rem,env(safe-area-inset-left));
+  padding-right:max(1rem,env(safe-area-inset-right));
+  padding-top:max(1.5rem,calc(env(safe-area-inset-top,0px) + .75rem));
+}
+body.has-panel main{padding-bottom:calc(6.5rem + env(safe-area-inset-bottom,0px))}
+button,label.btn{min-height:2.75rem;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.topbar{display:flex;justify-content:flex-end;margin:0 0 .75rem}
+.topbar button{min-height:2.5rem;padding:.5rem .85rem;font-weight:500;font-size:.88rem;color:var(--muted)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:.4rem 0;box-shadow:0 1px 0 var(--line)}
+.gap{padding:.2rem .25rem}
+.keys{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  display:flex;justify-content:center;
+  padding:.5rem max(.6rem,env(safe-area-inset-right)) calc(.5rem + env(safe-area-inset-bottom,0px)) max(.6rem,env(safe-area-inset-left));
+  background:var(--card);border-top:1px solid var(--line);will-change:transform;
+}
+.keys button{
+  flex:1 1 0;min-width:0;max-width:3.4rem;min-height:2.9rem;padding:0;
+  font:600 1.2rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  user-select:none;-webkit-user-select:none;
+}
+.keys button:active{background:var(--field)}
+@media (max-width:520px){
+  h1{font-size:1.4rem}
+  .card{padding:.9rem}
+  .row button,.row label.btn{flex:1 1 auto}
+  .row .primary{flex-basis:100%;margin-left:0!important}
+  .gap{width:6rem}
+  #body h2:first-child{font-size:1.3rem}
+}
+/* ---- Step 6: per-gap check, placeholders, key table ---- */
+.gap::placeholder{color:var(--muted);opacity:.85;font-size:.85em}
+.gap.ok{color:var(--ok);background:var(--ok-bg);border-bottom:3px solid var(--ok)}
+.gap.bad{color:var(--bad);background:var(--bad-bg);border-bottom:3px dashed var(--bad)}
+.gw{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:baseline}
+.chk{
+  min-height:0;width:1.9rem;height:1.9rem;padding:0;margin-left:.15rem;
+  border-radius:6px;font-size:.95rem;line-height:1;color:var(--muted);
+}
+.chk:active{background:var(--field)}
+.keytable{margin-top:1.25rem}
+.kbox{margin-top:.8rem;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ktable{width:100%;border-collapse:collapse;font:.95rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.ktable caption{text-align:left;font-weight:700;font-size:1rem;padding:.7rem .9rem}
+.ktable th,.ktable td{padding:.45rem .9rem;text-align:left;border-top:1px solid var(--line)}
+.ktable thead th{color:var(--muted);font-weight:600;font-size:.85rem}
+.ktable th:first-child,.ktable td:first-child{width:4.5rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ktable td{vertical-align:top}
+.ktable td.ans{font-weight:600}
+.ktable td.note{font-size:.88rem;line-height:1.5}
+@media (max-width:520px){
+  .ktable thead{display:none}
+  .ktable tbody tr{display:grid;grid-template-columns:3rem 1fr;border-top:1px solid var(--line)}
+  .ktable td{border-top:0;padding:.35rem .9rem}
+  .ktable td:first-child{width:auto}
+  .ktable td.note{grid-column:1 / -1;padding-top:0;padding-bottom:.7rem}
+}
+/* ---- Step 7: robustness ---- */
+.msg{white-space:pre-line}
+#body p,#body h2,.ctx,.ans,.ktable td{overflow-wrap:anywhere}
+.keys button{margin:0 .1rem}
+.boot{margin:0 0 1rem;padding:.7rem .9rem;border:1px solid var(--bad);border-radius:8px;color:var(--bad);font:.9rem/1.4 system-ui,sans-serif}
+</style>
+<script>
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('boot');
+  if (b) b.textContent = 'Скрипт страницы не запустился. Ошибка: ' + (e.message || 'неизвестно') + (e.lineno ? ' (строка ' + e.lineno + ')' : '');
+});
+</script>
+</head>
+<body>
+<main>
+  <div class="boot" id="boot" role="alert">Страница загружается. Если это сообщение не пропало, скрипт не запустился.</div>
+  <div class="topbar"><button type="button" id="theme"></button></div>
+  <section id="setup">
+    <h1>Open cloze</h1>
+    <p class="lead">Вставьте текст с пропусками в квадратных скобках: <b>[como]</b> или <b>[aunque/si bien]</b>, если верных ответов несколько. После знака | можно добавить пояснение: <b>[como|пояснение]</b>. Оно появится в таблице ключей. Либо загрузите файл .txt.</p>
+    <div class="card">
+      <textarea id="src" placeholder="Conocido [como] el Puente de la Inmaculada…" spellcheck="false"></textarea>
+      <p class="msg" id="msg" role="alert"></p>
+      <div class="row">
+        <label class="btn">Загрузить .txt<input type="file" id="file" accept=".txt,text/plain"></label>
+        <button type="button" id="sample">Вставить пример</button>
+        <button type="button" class="primary" id="start">Начать</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="exercise" hidden>
+    <div class="bar">
+      <button type="button" id="back">← К тексту</button>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <div class="card" id="body"></div>
+    <div class="row">
+      <button type="button" class="primary" id="check" style="margin-left:0">Проверить</button>
+    </div>
+    <div class="keytable" id="keytable">
+      <button type="button" id="keytoggle" aria-expanded="false" aria-controls="keybox">Показать ключи</button>
+      <div class="kbox" id="keybox" hidden>
+        <table class="ktable">
+          <caption>Ключи</caption>
+          <thead><tr><th scope="col">№</th><th scope="col">Ответ</th><th scope="col" id="notehead">Пояснение</th></tr></thead>
+          <tbody id="keyrows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="card">
+      <div class="score">
+        <h1 id="resHead" tabindex="-1"></h1>
+        <span class="pct" id="pct"></span>
+      </div>
+      <p id="perfect" hidden>Все пропуски заполнены верно.</p>
+      <h2 id="errHead">Ошибки</h2>
+      <ul class="errors" id="errors"></ul>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="retry" style="margin-left:0">Повторить ошибки</button>
+      <button type="button" id="again">Загрузить новый текст</button>
+    </div>
+  </section>
+</main>
+
+<div class="keys" id="keys" role="toolbar" aria-label="Испанские символы" hidden></div>
+
+<script>
+const SAMPLE = `¿Por qué se celebra el Puente de diciembre?
+
+Conocido [como|После причастия «conocido» слово «como» вводит предикатив: название, под которым что-то известно. Та же схема после considerar и acreditar (RAE, DPD: considerar, acreditar).] el Puente de la Inmaculada por unos, Puente de la Constitución por otros o simplemente como el Puente de diciembre, los festivos que forman el 6 y 8 de diciembre se convierten [en|Глагол convertir(se) в значении «стать, превратиться» требует предлога «en»: convertirse en + существительное. Пример из DLE: convertirse en médico (RAE, DLE: convertir).] una de las fechas más esperadas por los españoles antes [de|Наречие «antes» с существительным, местоимением или инфинитивом (здесь adentrarse) требует «de»: antes de + инфинитив (RAE, DPD: antes; GTG: oración de infinitivo).] adentrarse en la navidad y acabar definitivamente el año.
+
+[Aunque|Уступительный союз: вводит препятствие, которое не мешает главному действию (RAE, GTG: conjunción concesiva). Глагол в индикативе (ha logrado): препятствие подано как реальный факт, как в примере GTG aunque no era su cumpleaños.] la llegada del Black Friday ha logrado que adelantemos las costumbres prenavideñas, lo cierto es [que|Lo cierto es que…: «que» это союз-комплетива (conjunción completiva), он вводит придаточное при глаголе-связке «es» (RAE, GTG: conjunción completiva, atribución).] el puente formado [por|Formado por…: причастие в пассивной конструкции, а «por» вводит агента или состав (complemento agente), как в «fue encontrado por la niña» (RAE, GTG: complemento agente).] las festividades del Día de la Constitución y el Día de la Inmaculada Concepción ha sido siempre el inicio de la época navideña.
+
+Día de la Constitución
+
+El primer festivo [que|Относительное местоимение «que» относится к «festivo» и начинает определительное придаточное; оно не меняется по роду и числу (RAE, GTG: pronombre relativo).] se celebra es el 6 de diciembre y coincide [con|Глагол coincidir управляет предлогом «con»: coincidir con alguien en algo (RAE, GTG: complemento de régimen).] el Día de la Constitución. Pese [a|Pese a: предложный оборот, как «a pesar de»; его term здесь придаточное с «que». GTG разбирает pese a que и a pesar de que как уступительные, предлог «a» не опускается (RAE, GTG: conjunción concesiva).] que la carta magna española entró en vigor el 29 de diciembre de 1978 mediante su publicación en el Boletín Oficial del Estado, el día 6 de ese mismo mes [fue|Пассив строится как ser + причастие: fue ratificada. Причастие согласуется с подлежащим (la carta magna, ж. р.), а «fue» это единичное событие в прошлом (RAE, GTG: oración en voz pasiva, pasiva perifrástica).] ratificada por los españoles mediante el referéndum. El 30 de noviembre de 1983 se aprobó un Real Decreto [por|Por el cual: сложное относительное местоимение «el cual» согласуется с «Real Decreto» (м. р., ед. ч.) и стоит после предлога «por» («посредством которого»). Проверка: «el que» ↔ «el cual» (RAE, GTG: pronombre relativo).] el cual se declaró como fiesta nacional «a fin de solemnizar adecuadamente el aniversario de la fecha en la que el pueblo español ratificó mediante referéndum la Constitución». El mismo Real Decreto instaba [a|Instar: прямое дополнение-лицо вводится «a» (a personal), а действие вводится вторым «a» + инфинитив: instar a alguien a hacer algo. Предлог нельзя опускать (RAE, DPD: instar).] las instituciones españolas a conmemorar el día [así|Así como: сочинительный оборот со значением «а также». Он присоединяет Ministerio de Defensa и Fuerzas Armadas к ряду «instituciones» (UOC, Servei Lingüístic: conjunciones copulativas).] como al propio Ministerio de Defensa y a las Fuerzas Armadas.
+
+Día de la Inmaculada
+
+Dos días después [de|Наречие «después» с существительным (la celebración), местоимением или инфинитивом требует «de»: después de + существительное (RAE, DPD: después).] la celebración del Día de la Constitución y cerrando el puente de diciembre llega el Día de la Inmaculada Concepción, una festividad no tan moderna. La Iglesia festeja desde el siglo XVII el 8 de diciembre como el día en [el|В сложном относительном «el que» артикль согласуется с антецедентом: día (м. р., ед. ч.) → «en el que». Проверка: можно заменить на «en el cual» (RAE, GTG: pronombre relativo).] que la Virgen fue concebida ya [que|Ya que: причинный оборот (locución conjuntiva causal), «раз, так как». Другие такие обороты: puesto que, dado que (RAE, GTG: conjunción causal).] se determina que María nació el 8 de septiembre, [por|Por lo que: «lo que» это нейтральное относительное (≈ lo cual), оно отсылает ко всей предыдущей мысли; «por» передаёт причину или следствие, «поэтому» (RAE, GTG: pronombre relativo).] lo que se restó nueve meses a esa fecha. Dicho día celebra el dogma por el cual se determina que la Virgen [nunca|«Nunca» это отрицательное наречие, «в никакой момент». Перед глаголом оно употребляется без «no»: nunca tuvo, а не «nunca no tuvo» (RAE, GTG: adverbio de negación).] tuvo pecado original, [tampoco|«Tampoco» отрицает что-то вслед за уже высказанным отрицанием (nunca tuvo…): «и тоже не». Не путать с tan poco (RAE, DPD: tampoco).] en el momento de su concepción.`;
+
+const $ = id => document.getElementById(id);
+const screens = { setup: $('setup'), exercise: $('exercise'), results: $('results') };
+const src = $('src'), msg = $('msg'), body = $('body');
+const keytable = $('keytable'), keybox = $('keybox'), keytoggle = $('keytoggle');
+
+let blocks = []; // text as blocks: { tag, parts: [string | { id }] }, a gap is { id }
+let model = [];  // by gap id: { answers, given, shown, done }
+let live = [];   // inputs currently on screen: { id, input }
+let lastInput = null; // gap that had focus last
+
+function show(name){
+  for (const k in screens) screens[k].hidden = k !== name;
+  $('keys').hidden = name !== 'exercise';
+  document.body.classList.toggle('has-panel', name === 'exercise');
+  if (name === 'exercise' || name === 'results') {
+    // one key table, moved between screens: closed while practicing, open on the results
+    const res = name === 'results';
+    screens[name].append(keytable);
+    fillKeys();
+    keytoggle.hidden = res;
+    setKeys(res);
+  }
+  window.scrollTo(0, 0);
+}
+function showMsg(t){ msg.textContent = t; }
+
+$('sample').addEventListener('click', () => { src.value = SAMPLE; showMsg(''); });
+
+// Decode a text file: UTF-8 first; if the bytes are not valid UTF-8, fall back to
+// Windows-1252 (typical for old Spanish .txt files); UTF-16 is recognised by its BOM.
+function decodeText(buf){
+  const u8 = new Uint8Array(buf);
+  if (u8[0] === 0xFF && u8[1] === 0xFE) return { text: new TextDecoder('utf-16le').decode(buf), enc: 'UTF-16' };
+  if (u8[0] === 0xFE && u8[1] === 0xFF) return { text: new TextDecoder('utf-16be').decode(buf), enc: 'UTF-16' };
+  try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), enc: 'UTF-8' }; }
+  catch (err) { return { text: new TextDecoder('windows-1252').decode(buf), enc: 'Windows-1252' }; }
+}
+
+$('file').addEventListener('change', e => {
+  const input = e.target;
+  const f = input.files[0];
+  if (!f) return;
+  if (f.size > 2 * 1024 * 1024) { input.value = ''; return showMsg('Файл больше 2 МБ. Возьмите файл поменьше.'); }
+  const r = new FileReader();
+  r.onload = () => {
+    const { text, enc } = decodeText(r.result);
+    if (text.includes('\u0000')) return showMsg('Это не текстовый файл. Сохраните текст как .txt (UTF-8).');
+    src.value = text;
+    showMsg(enc === 'Windows-1252'
+      ? 'Файл не в UTF-8, я прочитал его как Windows-1252. Проверьте ударения и ñ в тексте.'
+      : '');
+  };
+  r.onerror = () => showMsg('Не удалось прочитать файл.');
+  r.readAsArrayBuffer(f);
+  input.value = '';
+});
+
+// Normalization: NFC (so "á" typed as a + combining accent still matches),
+// lower case, trim spaces and punctuation at the edges, collapse inner spaces.
+// Accents and ñ are NOT stripped: "mas" ≠ "más", "ano" ≠ "año".
+// Edge characters trimmed from an answer: whitespace and punctuation (same set as \p{P},
+// written out so that old in-app browsers without Unicode property escapes still parse the script).
+const PUNCT = '!-#%-*,-\\/:;?@\\[-\\]_{}\\u00A1\\u00A7\\u00AB\\u00B6\\u00B7\\u00BB\\u00BF\\u2010-\\u2027\\u2030-\\u205E';
+const EDGE = new RegExp('^[\\s' + PUNCT + ']+|[\\s' + PUNCT + ']+$', 'g');
+function norm(s){
+  return String(s)
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(EDGE, '')
+    .replace(/\s+/g, ' ');
+}
+
+
+const GAP = /\[([^\[\]]*)\]/g; // innermost brackets; empty ones are reported as errors
+
+function clip(s){ return '«' + (s.length > 40 ? s.slice(0, 40) + '…' : s) + '»'; }
+
+function splitGap(inner){
+  const bar = inner.indexOf('|'); // [answer|explanation]; variants (a/b) only before |
+  return {
+    answers: (bar < 0 ? inner : inner.slice(0, bar)).split('/').map(s => s.trim()).filter(Boolean),
+    note: bar < 0 ? '' : inner.slice(bar + 1).trim()
+  };
+}
+
+// Builds blocks and model. Returns a list of markup problems (empty when the text is fine).
+function parse(text){
+  blocks = [];
+  model = [];
+  const problems = [];
+  text.split('\n').forEach((raw, n) => {
+    const line = raw.trim();
+    if (!line) return;
+    const parts = [];
+    const plain = [];
+    let last = 0;
+    const re = new RegExp(GAP.source, 'g');
+    let m;
+    while ((m = re.exec(line)) !== null) {
+      const lit = line.slice(last, m.index);
+      parts.push(lit);
+      plain.push(lit);
+      const { answers, note } = splitGap(m[1]);
+      if (answers.length) {
+        model.push({ answers, note, given: '', shown: '', done: false });
+        parts.push({ id: model.length - 1 });
+        plain.push(answers[0]);
+      } else {
+        problems.push('Строка ' + (n + 1) + ': пустые скобки или пояснение без ответа: ' + clip(m[0]));
+        parts.push(m[0]);
+        plain.push(m[0]);
+      }
+      last = m.index + m[0].length;
+    }
+    const rest = line.slice(last);
+    parts.push(rest);
+    plain.push(rest);
+    if (/[\[\]]/.test(line.replace(GAP, ''))) {
+      problems.push('Строка ' + (n + 1) + ': незакрытая, лишняя или вложенная скобка: ' + clip(line));
+    }
+    // Short line without final punctuation = heading (a gap inside it still works)
+    const flat = plain.join('');
+    const isHead = flat.length < 60 && !/[.:;]$/.test(flat);
+    blocks.push({ tag: isHead ? 'h2' : 'p', parts });
+  });
+  return problems;
+}
+
+function makeInput(id){
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'gap';
+  input.setAttribute('aria-label', 'Пропуск ' + (id + 1));
+  input.placeholder = String(id + 1); // original gap number, grey, inside the empty field
+  input.autocomplete = 'off';
+  input.autocapitalize = 'off';
+  input.spellcheck = false;
+  input.setAttribute('autocorrect', 'off');
+  input.addEventListener('focus', () => { lastInput = input; });
+  input.addEventListener('input', () => {
+    input.classList.remove('ok', 'bad'); // editing clears the verdict
+    input.removeAttribute('aria-invalid');
+    updateCount();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const next = live[live.findIndex(l => l.input === input) + 1];
+    (next ? next.input : $('check')).focus();
+  });
+  return input;
+}
+
+function updateCount(){
+  const filled = live.filter(l => l.input.value.trim()).length;
+  $('count').textContent = 'Заполнено: ' + filled + ' из ' + live.length;
+}
+
+// Draws the text: solved gaps become plain text, unsolved ones are empty inputs.
+function render(){
+  body.textContent = '';
+  live = [];
+  lastInput = null;
+  blocks.forEach(b => {
+    const el = document.createElement(b.tag);
+    b.parts.forEach(p => {
+      if (typeof p === 'string') { el.append(p); return; }
+      const g = model[p.id];
+      if (g.done) {
+        const s = document.createElement('span');
+        s.className = 'done';
+        s.textContent = g.shown;
+        el.append(s);
+      } else {
+        const { wrap, input } = makeGap(p.id);
+        el.append(wrap);
+        live.push({ id: p.id, input });
+      }
+    });
+    body.append(el);
+  });
+  updateCount();
+}
+
+// Same rule as the general check: returns the matching accepted answer, or undefined.
+function match(id, raw){
+  const v = norm(raw);
+  return v ? model[id].answers.find(a => norm(a) === v) : undefined;
+}
+
+// Gap = input + small ✓ button. Shows right/wrong only, never the answer.
+function makeGap(id){
+  const input = makeInput(id);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'chk';
+  btn.textContent = '✓';
+  btn.setAttribute('aria-label', 'Проверить пропуск ' + (id + 1));
+  btn.addEventListener('mousedown', e => e.preventDefault()); // keep cursor and keyboard in the gap
+  btn.addEventListener('click', () => {
+    const ok = match(id, input.value) !== undefined;
+    input.classList.toggle('ok', ok);
+    input.classList.toggle('bad', !ok);
+    input.setAttribute('aria-invalid', String(!ok));
+  });
+  const wrap = document.createElement('span');
+  wrap.className = 'gw';
+  wrap.append(input, btn);
+  return { wrap, input };
+}
+
+// Key table: original gap numbers and accepted answers. Hidden while practicing.
+function fillKeys(){
+  const tb = $('keyrows');
+  const hasNotes = model.some(g => g.note);
+  $('notehead').hidden = !hasNotes;
+  tb.textContent = '';
+  model.forEach((g, i) => {
+    const tr = document.createElement('tr');
+    const n = document.createElement('td');
+    n.textContent = String(i + 1);
+    const a = document.createElement('td');
+    a.className = 'ans';
+    a.textContent = g.answers.join(' / ');
+    tr.append(n, a);
+    if (hasNotes) {
+      const c = document.createElement('td');
+      c.className = 'note';
+      c.textContent = g.note;
+      tr.append(c);
+    }
+    tb.append(tr);
+  });
+}
+function setKeys(open){
+  keybox.hidden = !open;
+  keytoggle.setAttribute('aria-expanded', String(open));
+  keytoggle.textContent = open ? 'Скрыть ключи' : 'Показать ключи';
+}
+
+function check(){
+  if (!live.length) return;
+  let right = 0;
+  live.forEach(({ id, input }) => {
+    const g = model[id];
+    const hit = match(id, input.value);
+    g.given = input.value.trim();
+    g.done = hit !== undefined;
+    g.shown = hit || '';
+    if (g.done) right++;
+  });
+  showResults(right, live.length);
+}
+
+function tail(s, n){
+  if (s.length <= n) return s;
+  return '…' + s.slice(-n).replace(/^\S*\s/, '');
+}
+function head(s, n){
+  if (s.length <= n) return s;
+  return s.slice(0, n).replace(/\s\S*$/, '') + '…';
+}
+
+// A few words around the gap, so the learner sees where the mistake was.
+function context(id){
+  const flat = ps => ps.map(p => typeof p === 'string' ? p : model[p.id].answers[0]).join('');
+  for (const b of blocks) {
+    const i = b.parts.findIndex(p => typeof p !== 'string' && p.id === id);
+    if (i >= 0) return {
+      before: tail(flat(b.parts.slice(0, i)), 45),
+      after: head(flat(b.parts.slice(i + 1)), 45)
+    };
+  }
+  return { before: '', after: '' };
+}
+
+function showResults(right, total){
+  const wrong = model.map((g, id) => ({ g, id })).filter(x => !x.g.done);
+  $('resHead').textContent = 'Верно ' + right + ' из ' + total;
+  $('pct').textContent = Math.round(100 * right / total) + '%';
+  $('perfect').hidden = wrong.length > 0;
+  $('errHead').hidden = wrong.length === 0;
+  $('retry').hidden = wrong.length === 0;
+
+  const list = $('errors');
+  list.textContent = '';
+  wrong.forEach(({ g, id }) => {
+    const c = context(id);
+    const li = document.createElement('li');
+
+    const ctx = document.createElement('p');
+    ctx.className = 'ctx';
+    const mark = document.createElement('b');
+    mark.textContent = '____';
+    ctx.append(c.before, mark, c.after);
+
+    const ans = document.createElement('p');
+    ans.className = 'ans';
+    const mine = document.createElement('span');
+    if (g.given) { mine.className = 'mine'; mine.textContent = g.given; }
+    else mine.textContent = '(пусто)';
+    const right_ = document.createElement('span');
+    right_.className = 'right';
+    right_.textContent = g.answers.join(' / ');
+    ans.append('Ваш ответ: ', mine, ' → верно: ', right_);
+
+    li.append(ctx, ans);
+    list.append(li);
+  });
+
+  show('results');
+  $('resHead').focus({ preventScroll: true });
+}
+
+function start(){
+  const text = src.value.replace(/\r\n?/g, '\n');
+  if (!text.trim()) return showMsg('Текст пуст. Вставьте текст или загрузите файл .txt.');
+  const problems = parse(text);
+  if (problems.length) {
+    const list = problems.slice(0, 3);
+    if (problems.length > 3) list.push('…и ещё ошибок: ' + (problems.length - 3));
+    return showMsg('Нужно исправить разметку:\n' + list.join('\n'));
+  }
+  if (!model.length) {
+    return showMsg('В тексте нет пропусков. Заключите слово в квадратные скобки, например [como].');
+  }
+  showMsg('');
+  render();
+  show('exercise');
+}
+
+$('start').addEventListener('click', start);
+$('check').addEventListener('click', check);
+keytoggle.addEventListener('click', () => setKeys(keybox.hidden));
+$('back').addEventListener('click', () => show('setup'));
+$('retry').addEventListener('click', () => { render(); show('exercise'); });
+$('again').addEventListener('click', () => { src.value = ''; showMsg(''); show('setup'); });
+// ---- Step 5: accent keys ----
+// Insert a character at the cursor of the active gap. The panel never takes focus,
+// so the gap keeps its cursor and the on-screen keyboard stays open.
+function insertChar(ch){
+  const active = document.activeElement;
+  let el = active && active.classList.contains('gap') ? active : lastInput;
+  if (!el || !document.body.contains(el)) {
+    const l = live.find(x => !x.input.value) || live[0];
+    el = l ? l.input : null;
+  }
+  if (!el) return;
+  if (document.activeElement !== el) el.focus();
+  const s = el.selectionStart != null ? el.selectionStart : el.value.length;
+  const e = el.selectionEnd != null ? el.selectionEnd : el.value.length;
+  el.setRangeText(ch, s, e, 'end');
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+const keys = $('keys');
+[...'áéíóúñü¿¡'].forEach(ch => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = ch;
+  keys.append(b);
+});
+keys.addEventListener('mousedown', e => e.preventDefault()); // do not steal focus from the gap
+keys.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) insertChar(b.textContent);
+});
+
+// On iOS the keyboard covers fixed elements: lift the panel by the covered height.
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const lift = () => {
+    const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    keys.style.transform = covered ? 'translateY(' + (-covered) + 'px)' : '';
+  };
+  vv.addEventListener('resize', lift);
+  vv.addEventListener('scroll', lift);
+}
+
+// ---- Step 5: light / dark theme ----
+const root = document.documentElement;
+const themeBtn = $('theme');
+function currentTheme(){
+  return root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+function applyTheme(t){
+  root.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+}
+try { const saved = localStorage.getItem('oc-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+applyTheme(currentTheme());
+themeBtn.addEventListener('click', () => {
+  const t = currentTheme() === 'dark' ? 'light' : 'dark';
+  applyTheme(t);
+  try { localStorage.setItem('oc-theme', t); } catch (e) {}
+});
+var boot = document.getElementById('boot');
+if (boot) boot.parentNode.removeChild(boot); // reached only when the whole script ran
+</script>
+</body>
+</html>
